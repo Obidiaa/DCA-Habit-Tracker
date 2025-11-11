@@ -3,6 +3,8 @@ package com.dicoding.habitapp.ui.random
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.dicoding.habitapp.R
 import com.dicoding.habitapp.data.Habit
@@ -38,10 +40,31 @@ class RandomHabitAdapter(
 
     inner class PagerViewHolder internal constructor(itemView: View) :
         RecyclerView.ViewHolder(itemView) {
-        //TODO 14 : Create view and bind data to item view
+        // 14 : Create view and bind data to item view
+
+        private val pagerTitle: TextView = itemView.findViewById(R.id.pager_tv_title)
+        private val pagerTvStartTime: TextView = itemView.findViewById(R.id.pager_tv_start_time)
+        private val pagerTvMinutes: TextView = itemView.findViewById(R.id.pager_tv_minutes)
+        private val pagerIvPriority: ImageView = itemView.findViewById(R.id.item_priority_level)
+        private val btCountDown: View = itemView.findViewById(R.id.btn_open_count_down)
 
         fun bind(pageType: PageType, pageData: Habit) {
+            pagerTitle.text = pageData.title
+            pagerTvStartTime.text = pageData.startTime
+            pagerTvMinutes.text = "${pageData.minutesFocus} min"
 
+            // Set icon priority based on PageType
+            val iconRes = when(pageType) {
+                PageType.HIGH -> R.drawable.ic_priority_high
+                PageType.MEDIUM -> R.drawable.ic_priority_medium
+                PageType.LOW -> R.drawable.ic_priority_low
+            }
+            pagerIvPriority.setImageResource(iconRes)
+
+            // Click event: open detail (CountDownActivity)
+            btCountDown.setOnClickListener {
+                onClick(pageData)
+            }
         }
     }
 }

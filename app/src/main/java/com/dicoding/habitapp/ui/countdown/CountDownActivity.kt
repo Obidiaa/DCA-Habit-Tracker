@@ -6,9 +6,18 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.IntentCompat.getParcelableExtra
 import androidx.lifecycle.ViewModelProvider
+import androidx.work.ExistingWorkPolicy
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import androidx.work.workDataOf
 import com.dicoding.habitapp.R
 import com.dicoding.habitapp.data.Habit
+import com.dicoding.habitapp.notification.NotificationWorker
 import com.dicoding.habitapp.utils.HABIT
+import com.dicoding.habitapp.utils.HABIT_ID
+import com.dicoding.habitapp.utils.HABIT_TITLE
+import com.dicoding.habitapp.utils.NOTIF_UNIQUE_WORK
+import java.util.concurrent.TimeUnit
 
 class CountDownActivity : AppCompatActivity() {
 
@@ -24,16 +33,49 @@ class CountDownActivity : AppCompatActivity() {
 
             val viewModel = ViewModelProvider(this).get(CountDownViewModel::class.java)
 
-            //TODO 10 : Set initial time and observe current time. Update button state when countdown is finished
+            // 10 : Set initial time and observe current time. Update button state when countdown is finished
+            viewModel.setInitialTime(habit.minutesFocus)
 
-            //TODO 13 : Start and cancel One Time Request WorkManager to notify when time is up.
+            viewModel.currentTimeString.observe(this) { time ->
+                findViewById<TextView>(R.id.tv_count_down).text = time
+            }
+
+            viewModel.eventCountDownFinish.observe(this) { isFinished ->
+                if (isFinished) {
+                    updateButtonState(false)
+                }
+            }
+
+            updateButtonState(false)
+
+            // 13 : Start and cancel One Time Request WorkManager to notify when time is up.
 
             findViewById<Button>(R.id.btn_start).setOnClickListener {
+                viewModel.startTimer()
+                updateButtonState(true)
 
+                val data = workDataOf(
+                    HABIT_ID to habit.id,
+                    HABIT_TITLE to habit.title
+                )
+
+                val workRequest = OneTimeWorkRequestBuilder<NotificationWorker>()
+                    .setInitialDelay(habit.minutesFocus, TimeUnit.MINUTES)
+                    .setInputData(data)
+                    .build()
+
+                WorkManager.getInstance(this).enqueueUniqueWork(
+                    NOTIF_UNIQUE_WORK,
+                    ExistingWorkPolicy.REPLACE,
+                    workRequest
+                )
             }
 
             findViewById<Button>(R.id.btn_stop).setOnClickListener {
+                viewModel.resetTimer()
+                updateButtonState(false)
 
+                WorkManager.getInstance(this).cancelUniqueWork(NOTIF_UNIQUE_WORK)
             }
         }
 
