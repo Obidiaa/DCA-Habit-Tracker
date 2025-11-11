@@ -11,6 +11,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.StaggeredGridLayoutManager
 import com.dicoding.habitapp.R
 import com.dicoding.habitapp.data.Habit
 import com.dicoding.habitapp.setting.SettingsActivity
@@ -47,7 +48,10 @@ class HabitListActivity : AppCompatActivity() {
             detailIntent.putExtra(HABIT_ID, habit.id)
             startActivity(detailIntent)
         }
-        recycler.layoutManager = LinearLayoutManager(this)
+        recycler.layoutManager = StaggeredGridLayoutManager(
+            2,
+            StaggeredGridLayoutManager.VERTICAL
+        )
         recycler.adapter = adapter
 
         initAction()
